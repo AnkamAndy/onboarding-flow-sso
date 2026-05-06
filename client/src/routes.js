@@ -110,6 +110,10 @@ const AppRoutes = (props) => {
           element={<Home user={user} logout={logout} />}
         />
         <Route
+          path="/homepage"
+          element={<Home user={user} logout={logout} />}
+        />
+        <Route
           path="/onboarding"
           element={<Onboarding user={user} />}
         />

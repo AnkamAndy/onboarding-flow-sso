@@ -15,7 +15,7 @@ const Toggle = ({
           <Switch
             aria-label={label}
             name={name}
-            checked={onboardingData?.[name] || false}
+            checked={onboardingData?.[name] === true}
             onChange={(event) => onChange(event, "checkbox")}
             required={required}
             color="primary"

@@ -15,7 +15,8 @@ const Onboarding = () => {
   const navigate = useNavigate();
 
   const [onboardingForm, setOnboardingForm] = useState({ isFetching: true });
-  const [onboardingData, setOnboardingData] = useState();
+  const [onboardingData, setOnboardingData] = useState({});
+  const [currentStep, setCurrentStep] = useState(0);
 
   useEffect(() => {
     const fetchOnboardingFormData = async () => {
@@ -34,101 +35,124 @@ const Onboarding = () => {
   }, []);
 
   const onInputChange = (event, type = "text") => {
-    setOnboardingData((prevData) => {
-      return {
-        ...prevData,
-        [event.target.name]:
-          type === "checkbox" ? event.target.checked : event.target.value,
-      };
+    setOnboardingData((prevData) => ({
+      ...prevData,
+      [event.target.name]:
+        type === "checkbox" ? event.target.checked : event.target.value,
+    }));
+  };
+
+  const steps = onboardingForm?.steps || [];
+  const isLastStep = currentStep === steps.length - 1;
+  const currentFields = steps[currentStep] || [];
+
+  const isStepValid = () =>
+    currentFields.every((field) => {
+      if (!field.required) return true;
+      if (field.type === "yes-no") {
+        return (
+          Object.prototype.hasOwnProperty.call(onboardingData, field.name) &&
+          typeof onboardingData[field.name] === "boolean"
+        );
+      }
+      return Boolean(onboardingData[field.name]?.trim?.());
     });
-  };
 
-  const saveOnboarding = () => {
-    navigate("/home", { state: { onboarding: true } });
-  };
+  const handleBack = () => setCurrentStep((s) => s - 1);
+  const handleNext = () => setCurrentStep((s) => s + 1);
+  const handleFinish = () =>
+    navigate("/homepage", { state: { onboarding: true } });
 
-  const renderButton = (text, onClick) => {
+  const renderField = (field) => {
+    const { name, label, type, required } = field;
+    if (type === "yes-no") {
+      return (
+        <FormControl fullWidth sx={{ p: 2 }} key={name}>
+          <Toggle
+            label={label}
+            name={name}
+            required={required}
+            onChange={onInputChange}
+            onboardingData={onboardingData}
+          />
+        </FormControl>
+      );
+    }
     return (
-      <Button
-        sx={{
-          mt: 4,
-          alignContent: 'right',
-          bgcolor: '#3A8DFF',
-          px: 3.75,
-          py: 0.625,
-          color: 'white',
-          fontSize: '15px',
-          '&:disabled': {
-            color: 'white',
-            fontSize: '15px',
-            bgcolor: 'lightgrey',
-          },
-          '&:hover': {
-            bgcolor: '#3A8DFF',
-          },
-        }}
-        type="submit"
-        variant="contained"
-        size="large"
-        onClick={onClick}
-        disabled={false}
-      >
-        {text}
-      </Button>
+      <FormControl fullWidth sx={{ p: 2 }} key={name}>
+        <TextInput
+          label={label}
+          name={name}
+          required={required}
+          onboardingData={onboardingData}
+          onChange={onInputChange}
+          textarea={type === "multiline-text"}
+        />
+      </FormControl>
     );
   };
+
+  const renderButton = (text, onClick, disabled = false) => (
+    <Button
+      sx={{
+        mt: 4,
+        alignContent: "right",
+        bgcolor: "#3A8DFF",
+        px: 3.75,
+        py: 0.625,
+        color: "white",
+        fontSize: "15px",
+        "&:disabled": {
+          color: "white",
+          fontSize: "15px",
+          bgcolor: "lightgrey",
+        },
+        "&:hover": {
+          bgcolor: "#3A8DFF",
+        },
+      }}
+      type="button"
+      variant="contained"
+      size="large"
+      onClick={onClick}
+      disabled={disabled}
+    >
+      {text}
+    </Button>
+  );
 
   if (onboardingForm?.isFetching) {
     return <div>Loading...</div>;
   }
 
+  const stepValid = isStepValid();
+
   return (
     <Grid container justifyContent="center">
-      <Paper sx={{
-        padding: 5,
-        backgroundColor: "#F7F9FD",
-        width: '30%',
-      }}>
-        <FormControl fullWidth sx={{ p: 2 }}>
-          <TextInput
-            label={"First Name"}
-            name={"firstName"}
-            required={true}
-            onboardingData={onboardingData}
-            onChange={onInputChange}
-          />
-        </FormControl>
+      <Paper
+        sx={{
+          padding: 5,
+          backgroundColor: "#F7F9FD",
+          width: "30%",
+        }}
+      >
+        {currentFields.map(renderField)}
 
         <FormControl fullWidth sx={{ p: 2 }}>
-          <TextInput
-            label={"Bio"}
-            name={"bio"}
-            required={true}
-            onboardingData={onboardingData}
-            onChange={onInputChange}
-            textarea={true}
-          />
-        </FormControl>
-
-        <FormControl fullWidth sx={{ p: 2 }}>
-          <Toggle
-            label={"I would like to receive updates"}
-            name={"receiveUpdates"}
-            onChange={onInputChange}
-            onboardingData={onboardingData}
-          />
-        </FormControl>
-
-        <FormControl fullWidth sx={{ p: 2 }}>
-          <Typography sx={{ color: 'red' }}>
-            Please fill all the required fields before proceeding.
-          </Typography>
+          {!stepValid && (
+            <Typography sx={{ color: "red" }}>
+              Please fill all the required fields before proceeding.
+            </Typography>
+          )}
 
           <Grid container justifyContent="space-between">
             <Grid item>
-              {renderButton("Back")}
-              {renderButton("Finish", saveOnboarding)}
-              {renderButton("Next")}
+              {currentStep > 0 && renderButton("Back", handleBack)}
+            </Grid>
+            <Grid item>
+              {isLastStep
+                ? renderButton("Finish", handleFinish, !stepValid)
+                : renderButton("Next", handleNext, !stepValid)}
             </Grid>
           </Grid>
         </FormControl>
