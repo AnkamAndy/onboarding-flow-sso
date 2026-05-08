@@ -33,4 +33,6 @@ urlpatterns = [
     path("auth/logout", auth.LogOut.as_view()),
     path("auth/user", auth.AuthenticatedUser.as_view()),
     path("api/onboarding", api.Onboarding.as_view()),
+    path("auth/google/login", auth.GoogleLoginView.as_view()),
+    path("auth/google/callback", auth.GoogleCallbackView.as_view()),
 ]

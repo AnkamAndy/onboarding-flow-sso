@@ -1,6 +1,7 @@
 import datetime
 
 import jwt
+from .google_oauth import GoogleLoginView, GoogleCallbackView  # noqa: F401
 from django.contrib.auth.middleware import get_user
 from django.db import IntegrityError
 from django.http import HttpResponse, JsonResponse
@@ -120,13 +121,19 @@ class AuthenticatedUser(APIView):
                 "username",
                 "email",
                 "photoUrl",
+                "firstName",
+                "lastName",
+                "completedOnboarding",
                 "createdAt",
                 "updatedAt",
             ]
 
-            return JsonResponse(
-                {} if user.is_anonymous else user.to_dict(user_json_fields)
-            )
+            if user.is_anonymous:
+                return JsonResponse({})
+
+            user_dict = user.to_dict(user_json_fields)
+            user_dict["is_sso"] = user.is_sso
+            return JsonResponse(user_dict)
 
         except Exception as e:
             return HttpResponse(status=500)

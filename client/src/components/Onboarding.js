@@ -11,12 +11,12 @@ import {
 import Toggle from "./Inputs/Toggle";
 import TextInput from "./Inputs/TextInput";
 
-const Onboarding = () => {
+const Onboarding = ({ user }) => {
   const navigate = useNavigate();
 
   const [onboardingForm, setOnboardingForm] = useState({ isFetching: true });
   const [onboardingData, setOnboardingData] = useState({});
-  const [currentStep, setCurrentStep] = useState(0);
+  const [currentStep, setCurrentStep] = useState(user?.is_sso ? 1 : 0);
 
   useEffect(() => {
     const fetchOnboardingFormData = async () => {

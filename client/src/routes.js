@@ -4,7 +4,7 @@ import { Route, Routes } from "react-router-dom";
 
 import Signup from "./Signup.js";
 import Login from "./Login.js";
-import { SnackbarError, Home, Onboarding } from "./components";
+import { SnackbarError, Home, Onboarding, OAuthCallback } from "./components";
 
 const AppRoutes = (props) => {
   const [user, setUser] = useState({
@@ -116,6 +116,10 @@ const AppRoutes = (props) => {
         <Route
           path="/onboarding"
           element={<Onboarding user={user} />}
+        />
+        <Route
+          path="/sso/callback"
+          element={<OAuthCallback setUser={setUser} />}
         />
       </Routes>
     </>

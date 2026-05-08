@@ -9,11 +9,16 @@ import {
   TextField,
   FormHelperText,
 } from "@mui/material";
+import GoogleSignInButton from "./components/GoogleSignInButton";
 
 const Signup = ({ user, register }) => {
   const navigate = useNavigate();
 
   const [formErrorMessage, setFormErrorMessage] = useState({});
+
+  const handleGoogleSignIn = () => {
+    window.location.href = "/auth/google/login";
+  };
 
   const handleRegister = async (event) => {
     event.preventDefault();
@@ -103,6 +108,7 @@ const Signup = ({ user, register }) => {
             </Button>
           </Grid>
         </form>
+        <GoogleSignInButton onClick={handleGoogleSignIn} />
       </Box>
     </Grid>
   );

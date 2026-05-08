@@ -23,10 +23,16 @@ class User(utils.CustomModel):
     receiveUpdates = models.BooleanField(default=False)
     completedOnboarding = models.BooleanField(default=False)
 
+    _skip_password_hash = False
+
     @property
     def is_anonymous(self):
         """To work with django's AnonymousUser workflow"""
         return False
+
+    @property
+    def is_sso(self) -> bool:
+        return self.social_accounts.exists()
 
     @staticmethod
     def get_by_id(id: int):
@@ -50,7 +56,8 @@ class User(utils.CustomModel):
         self.password = self.encrypt_password(self.password, self.salt)
 
     def save(self, *args, **kwargs):
-        self.set_salt_and_password()
+        if not self._skip_password_hash:
+            self.set_salt_and_password()
         super(User, self).save(*args, **kwargs)
 
     def verify_password(self, password: str):

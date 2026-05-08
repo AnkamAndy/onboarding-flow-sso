@@ -29,6 +29,11 @@ if not env_vars.get("SECRET_KEY"):
     raise Exception("App SECRET_KEY is not set! Please add it to your .env file")
 SECRET_KEY = env_vars.get("SECRET_KEY")
 
+GOOGLE_CLIENT_ID = env_vars.get("GOOGLE_CLIENT_ID", "")
+GOOGLE_CLIENT_SECRET = env_vars.get("GOOGLE_CLIENT_SECRET", "")
+GOOGLE_REDIRECT_URI = env_vars.get("GOOGLE_REDIRECT_URI", "http://localhost:8080/auth/google/callback")
+FRONTEND_URL = env_vars.get("FRONTEND_URL", "http://localhost:3000")
+
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
 
@@ -140,6 +145,9 @@ STATIC_URL = "/static/"
 # https://docs.djangoproject.com/en/3.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+SESSION_COOKIE_SAMESITE = "Lax"
+SESSION_COOKIE_SECURE = False  # True in production (HTTPS)
 
 TEST_RUNNER = "xmlrunner.extra.djangotestrunner.XMLTestRunner"
 

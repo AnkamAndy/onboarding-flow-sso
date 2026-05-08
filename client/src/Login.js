@@ -8,9 +8,14 @@ import {
   FormControl,
   TextField,
 } from "@mui/material";
+import GoogleSignInButton from "./components/GoogleSignInButton";
 
 const Login = ({ user, login }) => {
   const navigate = useNavigate();
+
+  const handleGoogleSignIn = () => {
+    window.location.href = "/auth/google/login";
+  };
 
   const handleLogin = async (event) => {
     event.preventDefault();
@@ -62,6 +67,7 @@ const Login = ({ user, login }) => {
             </Grid>
           </Grid>
         </form>
+        <GoogleSignInButton onClick={handleGoogleSignIn} />
       </Box>
     </Grid>
   );

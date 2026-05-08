@@ -70,7 +70,7 @@ def _parse_steps_payload(steps):
     return merged, None
 
 
-def _validate_required_onboarding_values(values: dict):
+def _validate_required_onboarding_values(values: dict, user=None):
     for step in _STEPS:
         for field in step:
             if not field.get("required"):
@@ -78,6 +78,9 @@ def _validate_required_onboarding_values(values: dict):
             name = field["name"]
             typ = field["type"]
             if name not in values:
+                # SSO users may have fields pre-filled on the User record — skip if so
+                if user and getattr(user, name, None):
+                    continue
                 return f"Missing required field: {name}"
             val = values[name]
             if typ == "yes-no":
@@ -118,7 +121,7 @@ class Onboarding(APIView):
             if parse_error:
                 return JsonResponse({"error": parse_error}, status=400)
 
-            validation_error = _validate_required_onboarding_values(merged)
+            validation_error = _validate_required_onboarding_values(merged, user=user)
             if validation_error:
                 return JsonResponse({"error": validation_error}, status=400)
 
