@@ -1,14 +1,16 @@
-import datetime
-
-import jwt
 from .google_oauth import GoogleLoginView, GoogleCallbackView  # noqa: F401
 from django.contrib.auth.middleware import get_user
 from django.db import IntegrityError
 from django.http import HttpResponse, JsonResponse
-from backend.models import User
-from backend.settings import SECRET_KEY
 from rest_framework.request import Request
 from rest_framework.views import APIView
+
+from backend.services.auth_service import (
+    authenticate_user,
+    register_user,
+    get_user_profile,
+    AuthenticationError,
+)
 
 
 class Login(APIView):
@@ -26,36 +28,11 @@ class Login(APIView):
                     },
                     status=400,
                 )
-            user = None
-            try:
-                user = User.objects.get(username=username)
-            except User.DoesNotExist:
-                return JsonResponse(
-                    {
-                        "error": f"No user found for username: {username}",
-                    },
-                    status=401,
-                )
 
-            if not user.verify_password(password):
-                return JsonResponse(
-                    {
-                        "error": "Wrong username and/or password",
-                    },
-                    status=401,
-                )
-            token = jwt.encode(
-                {
-                    "id": user.id,
-                    "exp": datetime.datetime.utcnow()
-                    + datetime.timedelta(seconds=86400),
-                },
-                SECRET_KEY,
-                algorithm="HS256",
-            )
-            user_dict = user.to_dict()
-            user_dict["token"] = token
+            user_dict = authenticate_user(username, password)
             return JsonResponse(user_dict, status=200)
+        except AuthenticationError as e:
+            return JsonResponse({"error": str(e)}, status=401)
         except Exception as e:
             HttpResponse(status=500)
 
@@ -82,24 +59,8 @@ class Register(APIView):
                     },
                     status=400,
                 )
-            user = User(
-                username=username,
-                email=email,
-                password=password,
-            )
-            user.save()
 
-            token = jwt.encode(
-                {
-                    "id": user.id,
-                    "exp": datetime.datetime.utcnow()
-                    + datetime.timedelta(seconds=86400),
-                },
-                SECRET_KEY,
-                algorithm="HS256",
-            )
-            user_dict = user.to_dict()
-            user_dict["token"] = token
+            user_dict = register_user(username, email, password)
             return JsonResponse(user_dict, status=201)
         except IntegrityError as e:
             return JsonResponse({"error": "User already exists"}, status=401)
@@ -116,23 +77,11 @@ class AuthenticatedUser(APIView):
     def get(self, request: Request):
         try:
             user = get_user(request)
-            user_json_fields = [
-                "id",
-                "username",
-                "email",
-                "photoUrl",
-                "firstName",
-                "lastName",
-                "completedOnboarding",
-                "createdAt",
-                "updatedAt",
-            ]
 
             if user.is_anonymous:
                 return JsonResponse({})
 
-            user_dict = user.to_dict(user_json_fields)
-            user_dict["is_sso"] = user.is_sso
+            user_dict = get_user_profile(user)
             return JsonResponse(user_dict)
 
         except Exception as e:
