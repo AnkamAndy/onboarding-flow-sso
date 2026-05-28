@@ -1,10 +1,15 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
 import { Route, Routes } from "react-router-dom";
 
 import Signup from "./Signup.js";
 import Login from "./Login.js";
 import { SnackbarError, Home, Onboarding, OAuthCallback } from "./components";
+import {
+  loginUser,
+  registerUser,
+  logoutUser,
+  fetchCurrentUser,
+} from "./api/auth";
 
 const AppRoutes = (props) => {
   const [user, setUser] = useState({
@@ -16,7 +21,7 @@ const AppRoutes = (props) => {
 
   const login = async (credentials) => {
     try {
-      const { data } = await axios.post("/auth/login", credentials);
+      const data = await loginUser(credentials);
       await localStorage.setItem("messenger-token", data.token);
       setUser(data);
     } catch (error) {
@@ -27,7 +32,7 @@ const AppRoutes = (props) => {
 
   const register = async (credentials) => {
     try {
-      const { data } = await axios.post("/auth/register", credentials);
+      const data = await registerUser(credentials);
       await localStorage.setItem("messenger-token", data.token);
       setUser(data);
     } catch (error) {
@@ -38,7 +43,7 @@ const AppRoutes = (props) => {
 
   const logout = async (id) => {
     try {
-      await axios.delete("/auth/logout");
+      await logoutUser();
       await localStorage.removeItem("messenger-token");
       setUser({});
     } catch (error) {
@@ -52,7 +57,7 @@ const AppRoutes = (props) => {
     const fetchUser = async () => {
       setUser((prev) => ({ ...prev, isFetching: true }));
       try {
-        const { data } = await axios.get("/auth/user");
+        const data = await fetchCurrentUser();
         setUser(data);
         if (data.id) {
         }
@@ -92,10 +97,7 @@ const AppRoutes = (props) => {
         />
       )}
       <Routes>
-        <Route
-          path="/login"
-          element={<Login user={user} login={login} />}
-        />
+        <Route path="/login" element={<Login user={user} login={login} />} />
         <Route
           path="/register"
           element={<Signup user={user} register={register} />}
@@ -105,18 +107,12 @@ const AppRoutes = (props) => {
           path="/"
           element={<Signup user={user} register={register} />}
         />
-        <Route
-          path="/home"
-          element={<Home user={user} logout={logout} />}
-        />
+        <Route path="/home" element={<Home user={user} logout={logout} />} />
         <Route
           path="/homepage"
           element={<Home user={user} logout={logout} />}
         />
-        <Route
-          path="/onboarding"
-          element={<Onboarding user={user} />}
-        />
+        <Route path="/onboarding" element={<Onboarding user={user} />} />
         <Route
           path="/sso/callback"
           element={<OAuthCallback setUser={setUser} />}
