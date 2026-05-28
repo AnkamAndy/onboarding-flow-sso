@@ -1,13 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
-import {
-  Grid,
-  Button,
-  FormControl,
-  Paper,
-  Typography,
-} from "@mui/material";
+import { fetchOnboardingSchema } from "../api/onboarding";
+import { Grid, Button, FormControl, Paper, Typography } from "@mui/material";
 import Toggle from "./Inputs/Toggle";
 import TextInput from "./Inputs/TextInput";
 
@@ -22,7 +16,7 @@ const Onboarding = ({ user }) => {
     const fetchOnboardingFormData = async () => {
       setOnboardingForm((prev) => ({ ...prev, isFetching: true }));
       try {
-        const { data } = await axios.get("/api/onboarding");
+        const data = await fetchOnboardingSchema();
         setOnboardingForm(data);
       } catch (error) {
         console.error(error);
