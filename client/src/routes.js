@@ -1,87 +1,22 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { Route, Routes } from "react-router-dom";
 
 import Signup from "./Signup.js";
 import Login from "./Login.js";
 import { SnackbarError, Home, Onboarding, OAuthCallback } from "./components";
-import {
-  loginUser,
-  registerUser,
-  logoutUser,
-  fetchCurrentUser,
-} from "./api/auth";
+import useAuth from "./hooks/useAuth";
 
-const AppRoutes = (props) => {
-  const [user, setUser] = useState({
-    isFetching: true,
-  });
-
-  const [errorMessage, setErrorMessage] = useState("");
-  const [snackBarOpen, setSnackBarOpen] = useState(false);
-
-  const login = async (credentials) => {
-    try {
-      const data = await loginUser(credentials);
-      await localStorage.setItem("messenger-token", data.token);
-      setUser(data);
-    } catch (error) {
-      console.error(error);
-      setUser({ error: error.response.data.error || "Server Error" });
-    }
-  };
-
-  const register = async (credentials) => {
-    try {
-      const data = await registerUser(credentials);
-      await localStorage.setItem("messenger-token", data.token);
-      setUser(data);
-    } catch (error) {
-      console.error(error);
-      setUser({ error: error.response.data.error || "Server Error" });
-    }
-  };
-
-  const logout = async (id) => {
-    try {
-      await logoutUser();
-      await localStorage.removeItem("messenger-token");
-      setUser({});
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
-  // Lifecycle
-
-  useEffect(() => {
-    const fetchUser = async () => {
-      setUser((prev) => ({ ...prev, isFetching: true }));
-      try {
-        const data = await fetchCurrentUser();
-        setUser(data);
-        if (data.id) {
-        }
-      } catch (error) {
-        console.error(error);
-      } finally {
-        setUser((prev) => ({ ...prev, isFetching: false }));
-      }
-    };
-
-    fetchUser();
-  }, []);
-
-  useEffect(() => {
-    if (user?.error) {
-      // check to make sure error is what we expect, in case we get an unexpected server error object
-      if (typeof user.error === "string") {
-        setErrorMessage(user.error);
-      } else {
-        setErrorMessage("Internal Server Error. Please try again");
-      }
-      setSnackBarOpen(true);
-    }
-  }, [user?.error]);
+const AppRoutes = () => {
+  const {
+    user,
+    setUser,
+    login,
+    register,
+    logout,
+    errorMessage,
+    snackBarOpen,
+    setSnackBarOpen,
+  } = useAuth();
 
   if (user?.isFetching) {
     return <div>Loading...</div>;
